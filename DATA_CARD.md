@@ -19,8 +19,10 @@
 
 ## Licences
 
-- **MasakhaNEWS**: CC BY 4.0
-- **NaijaSenti**: CC BY 4.0
+- **MasakhaNEWS**: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial)
+- **NaijaSenti**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Because MasakhaNEWS is the training data and is licensed for non-commercial use only, the processed data files are for non-commercial use, and models trained on them should be released for non-commercial use as well.
 
 ## Raw file inventory
 

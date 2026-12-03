@@ -95,4 +95,6 @@ This project builds on the work of the [Masakhane](https://www.masakhane.io/) co
 
 ## License
 
-Code is released under the [MIT License](LICENSE). The underlying datasets keep their own licences; see [`DATA_CARD.md`](DATA_CARD.md).
+Code is released under the [MIT License](LICENSE).
+
+The datasets keep their own licences: MasakhaNEWS is [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial), and NaijaSenti is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Since the training data is non-commercial, the processed data and any trained models are for **non-commercial use**. See [`DATA_CARD.md`](DATA_CARD.md).
