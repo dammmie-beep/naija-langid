@@ -19,12 +19,14 @@
 
 ## Licences
 
-- **MasakhaNEWS**: CC BY 4.0
-- **NaijaSenti**: CC BY 4.0
+- **MasakhaNEWS**: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial)
+- **NaijaSenti**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Because MasakhaNEWS is the training data and is licensed for non-commercial use only, the processed data files are for non-commercial use, and models trained on them should be released for non-commercial use as well.
 
 ## Raw file inventory
 
-24 TSV files in `data/raw/`, named `{dataset}_{lang}_{split}.tsv`.  
+27 TSV files in `data/raw/` (MasakhaNEWS: 5 languages × 3 splits = 15; NaijaSenti: 4 languages × 3 splits = 12), named `{dataset}_{lang}_{split}.tsv`.  
 The original split name is preserved in the filename so any row can be traced back to its source.
 
 ## Cleaning steps (in order)
