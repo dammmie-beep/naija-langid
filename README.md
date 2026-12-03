@@ -43,7 +43,7 @@ See [`DATA_CARD.md`](DATA_CARD.md) for sources, per-language counts and known is
 
 ## Quick start
 
-Requires **Python 3.9+**. Run all commands from the repository root.
+Requires **Python 3.10+**. Run all commands from the repository root.
 
 ```bash
 git clone https://github.com/dammmie-beep/naija-langid.git
