@@ -4,28 +4,39 @@ Sentence-level language identification for Nigerian languages: **Hausa, Igbo, Yo
 
 General-purpose language identifiers often mislabel these languages, especially Nigerian Pidgin, which shares much of its vocabulary with English. This project builds a carefully cleaned, leakage-free dataset and a classifier aimed at telling them apart, on news text and on informal social-media text.
 
-> **Status:** data pipeline and baseline model complete. Next: comparison with existing language-ID tools and better robustness on social-media text.
+> **Status:** data pipeline and model complete, including handling of text typed without diacritics. Next: comparison with existing language-ID tools.
 
 ## Results
 
-Baseline: character n-gram TF-IDF + logistic regression, trained on MasakhaNEWS news sentences only.
+Model: character n-gram TF-IDF + logistic regression, trained on MasakhaNEWS news sentences plus diacritic-stripped copies of them. It has never seen a tweet.
 
 | Evaluation set | Sentences | Accuracy | Macro-F1 |
 |---|---:|---:|---:|
 | MasakhaNEWS test (in-domain, news) | 24,838 | **99.4%** | 0.992 |
-| NaijaSenti stress test (out-of-domain, tweets) | 71,813 | **85.2%** | 0.853 |
+| MasakhaNEWS test, diacritics stripped | 24,838 | **99.4%** | 0.992 |
+| NaijaSenti stress test (out-of-domain, tweets) | 71,813 | **89.8%** | 0.913 |
 
 Per-language F1:
 
 | | eng | hau | ibo | pcm | yor |
 |---|---:|---:|---:|---:|---:|
-| News test | 0.995 | 0.997 | 1.000 | 0.973 | 0.998 |
-| Tweet stress test | — | 0.968 | 0.814 | 0.703 | 0.929 |
+| News test | 0.994 | 0.997 | 0.999 | 0.974 | 0.997 |
+| Tweet stress test | — | 0.972 | 0.911 | 0.826 | 0.943 |
 
-What the results show:
-- **News is nearly solved.** The weakest language is Pidgin (F1 0.973), and most of its errors are confusions with English, as expected.
-- **Tweets are much harder.** Accuracy drops about 14 points on out-of-domain social-media text.
-- **Igbo tweets usually lack diacritics.** Only about 25% of Igbo tweets contain tone or dot marks (ị, ụ, ọ…), while the BBC Igbo news used for training uses them consistently. Without them, 21% of Igbo tweets are predicted as Pidgin.
+### Handling missing diacritics
+
+99% of Igbo and Yorùbá training sentences have tone marks or dots below (ị, ụ, ẹ, ọ, ṣ…), but only 27.5% of Igbo and 72% of Yorùbá tweets do. The first baseline relied on them and sent **21% of Igbo tweets to Pidgin**. Training on diacritic-stripped copies as well fixed most of this:
+
+| | Stress-test accuracy | Igbo F1 | Pidgin F1 | Igbo tweets predicted as Pidgin |
+|---|---:|---:|---:|---:|
+| Baseline (text as-is) | 85.2% | 0.814 | 0.703 | 21.2% |
+| **With stripped copies (current)** | **89.8%** | **0.911** | **0.826** | **7.0%** |
+
+Accuracy on news text is unchanged. The option was chosen on the validation set only; see [`results/diacritics_comparison.md`](results/diacritics_comparison.md) for all three options tried, and decision 11 in [`DECISIONS.md`](DECISIONS.md).
+
+### What the results show
+- **News is nearly solved,** with or without diacritics. The weakest language is Pidgin (F1 0.974), and most of its errors are confusions with English, as expected.
+- **Pidgin vs. English is the main remaining weakness on tweets:** 14% of Pidgin tweets are predicted as English.
 - **Some "errors" are label noise.** NaijaSenti labels tweets by the language the tweet was collected for, not the language it's written in. Many tweets labelled Igbo or Yorùbá are actually in English or Pidgin, or are only hashtags and links. So the stress-test scores are a lower bound.
 
 Full tables and confusion matrices: [`results/REPORT.md`](results/REPORT.md).
@@ -91,13 +102,15 @@ Outputs are written to `data/processed/`:
 | `sentences_train.csv`, `sentences_val.csv`, `sentences_test.csv` | MasakhaNEWS sentences with `text`, `lang`, `source`, `source_split`, `split` |
 | `sentences_naijasenti_stress_test.csv` | NaijaSenti tweet sentences for out-of-domain evaluation |
 
-Train and evaluate the baseline (about 5 minutes on a 4-core machine):
+Train and evaluate the model (about 6 minutes on a 4-core machine):
 
 ```bash
 python -m src.model.train
 ```
 
 This saves the model to `models/baseline.joblib` and writes `results/metrics.json` and `results/REPORT.md`.
+
+To reproduce the diacritics comparison (about 4 minutes): `python -m src.model.compare_diacritics`.
 
 Predict:
 
@@ -135,6 +148,7 @@ naija-langid/
 ├── src/model/
 │   ├── pipeline.py     # text cleaning + TF-IDF / logistic regression definition
 │   ├── train.py        # tuning, training, evaluation, report
+│   ├── compare_diacritics.py  # keep / augment / strip comparison
 │   └── predict.py      # predict() API and command line
 ├── results/            # metrics.json and REPORT.md from the latest training run
 ├── notebooks/
@@ -151,7 +165,7 @@ naija-langid/
 - [x] Per-language evaluation and confusion matrix, including the NaijaSenti stress test
 - [x] Simple Python API and command line
 - [ ] Comparison with existing language-ID tools (fastText, GlotLID, AfroLID)
-- [ ] Robustness to missing diacritics (e.g. train with diacritic-stripped copies)
+- [x] Robustness to missing diacritics (train with diacritic-stripped copies)
 - [ ] Publish the model on Hugging Face with a hosted demo
 
 ## Acknowledgements

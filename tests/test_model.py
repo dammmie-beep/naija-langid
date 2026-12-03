@@ -43,3 +43,27 @@ def test_evaluate_counts_predictions_outside_gold_labels():
     assert set(res["per_language"]) == {"pcm", "yor"}
     assert "eng" in res["confusion_matrix"]["labels"]
     assert res["n"] == len(no_english)
+
+
+def test_strip_diacritics_removes_marks_but_keeps_hausa_letters():
+    from src.model.pipeline import strip_diacritics
+    assert strip_diacritics("Ẹ kú àárọ̀, ṣé dáadáa ni?") == "E ku aaro, se daadaa ni?"
+    assert strip_diacritics("Kedu ka ị mere?") == "Kedu ka i mere?"
+    assert strip_diacritics("Ƙasar ɗan ɓarna") == "Ƙasar ɗan ɓarna"
+
+
+def test_add_stripped_copies_only_adds_changed_sentences():
+    from src.model.pipeline import add_stripped_copies
+    df = pd.DataFrame({"text": ["Ẹ kú àárọ̀", "no accents here"], "lang": ["yor", "eng"]})
+    out = add_stripped_copies(df)
+    assert out["text"].tolist() == ["Ẹ kú àárọ̀", "no accents here", "E ku aaro"]
+    assert out["lang"].tolist() == ["yor", "eng", "yor"]
+
+
+def test_strip_variant_gives_same_prediction_with_or_without_diacritics():
+    df = _toy_data()
+    model = build_pipeline(C=10.0, strip_all_diacritics=True).set_params(tfidf__min_df=1)
+    model.fit(df["text"], df["lang"])
+    with_marks = "àwọn ènìyàn ń retí"
+    without = "awon eniyan n reti"
+    assert (model.predict_proba([with_marks]) == model.predict_proba([without])).all()
