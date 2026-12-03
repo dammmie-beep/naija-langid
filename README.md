@@ -4,7 +4,7 @@ Sentence-level language identification for Nigerian languages: **Hausa, Igbo, Yo
 
 General-purpose language identifiers often mislabel these languages, especially Nigerian Pidgin, which shares much of its vocabulary with English. This project builds a carefully cleaned, leakage-free dataset and a classifier aimed at telling them apart, on news text and on informal social-media text.
 
-> **Status:** data pipeline and model complete, including handling of text typed without diacritics. Next: comparison with existing language-ID tools.
+> **Status:** data pipeline and model complete, including handling of text typed without diacritics, and compared against four existing language-ID tools. Next: publishing the model with a hosted demo.
 
 ## Results
 
@@ -40,6 +40,26 @@ Accuracy on news text is unchanged. The option was chosen on the validation set 
 - **Some "errors" are label noise.** NaijaSenti labels tweets by the language the tweet was collected for, not the language it's written in. Many tweets labelled Igbo or Yorùbá are actually in English or Pidgin, or are only hashtags and links. So the stress-test scores are a lower bound.
 
 Full tables and confusion matrices: [`results/REPORT.md`](results/REPORT.md).
+
+### Comparison with existing tools
+
+Same sentences for every tool, with URLs and @mentions removed for all of them. "Restricted" means taking the tool's most probable label among our five languages, which is the fairer comparison.
+
+| Tool | News accuracy (restricted) | Tweet accuracy (out of the box) | Tweet accuracy (restricted) | Pidgin F1 on tweets | Pidgin → English, news / tweets |
+|---|---:|---:|---:|---:|---:|
+| **naija-langid** | **99.4%** | **89.8%** | **89.8%** | **0.826** | **2.7% / 14.3%** |
+| [GlotLID v3](https://huggingface.co/cis-lmu/glotlid) | 95.3% | 79.0% | 87.2% | 0.772 | 45.9% / 25.4% |
+| [NLLB LID](https://huggingface.co/facebook/fasttext-language-identification) (Meta) | 93.9% | 78.1% | 89.2% | 0.793 | 59.8% / 30.2% |
+| [AfroLID v1.5](https://huggingface.co/UBC-NLP/afrolid_1.5) | 46.7%¹ | 80.4% | 88.6% | 0.754 | —¹ |
+| [OpenLID](https://huggingface.co/laurievb/OpenLID) | 90.0%² | 75.4% | 82.4% | —² | —² |
+
+¹ AfroLID has no English. ² OpenLID has no Nigerian Pidgin.
+
+- **Pidgin is where existing tools fail.** On news, GlotLID labels 46% of Pidgin sentences as English, and Meta's NLLB LID labels 60%; naija-langid labels 2.7%. Pidgin is also naija-langid's biggest advantage on tweets.
+- **Out of the box, other tools often answer with a different language.** 12–17% of tweets get a language outside these five, so naija-langid is 9–14 points more accurate on tweets.
+- **On Hausa, Igbo and Yorùbá, existing tools are about as good.** Restricted to our five languages, NLLB LID is within 0.6 points on tweets and slightly better on Igbo and Yorùbá tweets. The news test is in-domain for naija-langid, so the tweet results are the fairer comparison.
+
+Details, caveats and per-language F1: [`results/tool_comparison.md`](results/tool_comparison.md).
 
 ## Languages
 
@@ -112,6 +132,16 @@ This saves the model to `models/baseline.joblib` and writes `results/metrics.jso
 
 To reproduce the diacritics comparison (about 4 minutes): `python -m src.model.compare_diacritics`.
 
+To reproduce the tool comparison (AfroLID takes about 45 minutes on CPU; the others take a minute or two):
+
+```bash
+pip install fasttext
+for tool in naija-langid glotlid nllb openlid; do python -m src.compare.run_tool $tool; done
+pip install torch "transformers>=4.40,<5"     # only needed for AfroLID
+python -m src.compare.run_tool afrolid
+python -m src.compare.report
+```
+
 Predict:
 
 ```bash
@@ -150,7 +180,10 @@ naija-langid/
 │   ├── train.py        # tuning, training, evaluation, report
 │   ├── compare_diacritics.py  # keep / augment / strip comparison
 │   └── predict.py      # predict() API and command line
-├── results/            # metrics.json and REPORT.md from the latest training run
+├── src/compare/
+│   ├── run_tool.py     # run GlotLID / NLLB LID / OpenLID / AfroLID / this model
+│   └── report.py       # score all tools → results/tool_comparison.md
+├── results/            # metrics, reports and comparisons
 ├── notebooks/
 ├── tests/
 ├── DATA_CARD.md        # dataset documentation
@@ -164,7 +197,7 @@ naija-langid/
 - [x] Baseline model (character n-gram TF-IDF + logistic regression)
 - [x] Per-language evaluation and confusion matrix, including the NaijaSenti stress test
 - [x] Simple Python API and command line
-- [ ] Comparison with existing language-ID tools (fastText, GlotLID, AfroLID)
+- [x] Comparison with existing language-ID tools (GlotLID, NLLB LID, OpenLID, AfroLID)
 - [x] Robustness to missing diacritics (train with diacritic-stripped copies)
 - [ ] Publish the model on Hugging Face with a hosted demo
 
