@@ -24,7 +24,7 @@
 
 ## Raw file inventory
 
-24 TSV files in `data/raw/`, named `{dataset}_{lang}_{split}.tsv`.  
+27 TSV files in `data/raw/` (MasakhaNEWS: 5 languages × 3 splits = 15; NaijaSenti: 4 languages × 3 splits = 12), named `{dataset}_{lang}_{split}.tsv`.  
 The original split name is preserved in the filename so any row can be traced back to its source.
 
 ## Cleaning steps (in order)
