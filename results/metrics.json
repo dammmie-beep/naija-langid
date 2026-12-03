@@ -1,0 +1,181 @@
+{
+  "params": {
+    "C": 10.0,
+    "class_weight": null
+  },
+  "tuning": [
+    {
+      "C": 1.0,
+      "class_weight": null,
+      "val_macro_f1": 0.99321181897245
+    },
+    {
+      "C": 1.0,
+      "class_weight": "balanced",
+      "val_macro_f1": 0.991326885028473
+    },
+    {
+      "C": 10.0,
+      "class_weight": null,
+      "val_macro_f1": 0.9938383542044351
+    },
+    {
+      "C": 10.0,
+      "class_weight": "balanced",
+      "val_macro_f1": 0.9912727706306603
+    }
+  ],
+  "test": {
+    "n": 24838,
+    "accuracy": 0.9939608664143651,
+    "macro_f1": 0.9923999062204694,
+    "per_language": {
+      "eng": {
+        "precision": 0.9926406926406927,
+        "recall": 0.9967831681446705,
+        "f1-score": 0.9947076175602985,
+        "support": 11502.0
+      },
+      "hau": {
+        "precision": 0.9977305549824633,
+        "recall": 0.9956763434218654,
+        "f1-score": 0.9967023907666942,
+        "support": 4857.0
+      },
+      "ibo": {
+        "precision": 1.0,
+        "recall": 0.9990144546649146,
+        "f1-score": 0.9995069843878389,
+        "support": 3044.0
+      },
+      "pcm": {
+        "precision": 0.978171334431631,
+        "recall": 0.9674134419551935,
+        "f1-score": 0.9727626459143969,
+        "support": 2455.0
+      },
+      "yor": {
+        "precision": 0.9996635262449529,
+        "recall": 0.9969798657718121,
+        "f1-score": 0.9983198924731183,
+        "support": 2980.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "eng",
+        "hau",
+        "ibo",
+        "pcm",
+        "yor"
+      ],
+      "rows": {
+        "eng": {
+          "eng": 11465,
+          "hau": 1,
+          "ibo": 0,
+          "pcm": 36,
+          "yor": 0
+        },
+        "hau": {
+          "eng": 12,
+          "hau": 4836,
+          "ibo": 0,
+          "pcm": 9,
+          "yor": 0
+        },
+        "ibo": {
+          "eng": 0,
+          "hau": 0,
+          "ibo": 3041,
+          "pcm": 3,
+          "yor": 0
+        },
+        "pcm": {
+          "eng": 69,
+          "hau": 10,
+          "ibo": 0,
+          "pcm": 2375,
+          "yor": 1
+        },
+        "yor": {
+          "eng": 4,
+          "hau": 0,
+          "ibo": 0,
+          "pcm": 5,
+          "yor": 2971
+        }
+      }
+    }
+  },
+  "stress_test": {
+    "n": 71813,
+    "accuracy": 0.8514614345592024,
+    "macro_f1": 0.8534199564018717,
+    "per_language": {
+      "hau": {
+        "precision": 0.9880509134990042,
+        "recall": 0.9489791675329535,
+        "f1-score": 0.9681209833075275,
+        "support": 24049.0
+      },
+      "ibo": {
+        "precision": 0.9969642271086314,
+        "recall": 0.6871182990273694,
+        "f1-score": 0.8135377611140868,
+        "support": 17684.0
+      },
+      "pcm": {
+        "precision": 0.5934727761048263,
+        "recall": 0.8630607172446443,
+        "f1-score": 0.7033179012345679,
+        "support": 8449.0
+      },
+      "yor": {
+        "precision": 0.9921702574881766,
+        "recall": 0.8728676436595627,
+        "f1-score": 0.9287031799513047,
+        "support": 21631.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "eng",
+        "hau",
+        "ibo",
+        "pcm",
+        "yor"
+      ],
+      "rows": {
+        "hau": {
+          "eng": 734,
+          "hau": 22822,
+          "ibo": 5,
+          "pcm": 474,
+          "yor": 14
+        },
+        "ibo": {
+          "eng": 1490,
+          "hau": 160,
+          "ibo": 12151,
+          "pcm": 3749,
+          "yor": 134
+        },
+        "pcm": {
+          "eng": 1149,
+          "hau": 5,
+          "ibo": 2,
+          "pcm": 7292,
+          "yor": 1
+        },
+        "yor": {
+          "eng": 1837,
+          "hau": 111,
+          "ibo": 30,
+          "pcm": 772,
+          "yor": 18881
+        }
+      }
+    }
+  }
+}
