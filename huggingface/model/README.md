@@ -59,6 +59,7 @@ Yorùbá typed without diacritics, which is common on social media.
 - **Model:** character n-gram TF-IDF (1–4 characters, word-boundary aware) + logistic regression (scikit-learn)
 - **Size:** about 8 MB; predicts thousands of sentences per second on a CPU
 - **Labels:** `eng`, `hau`, `ibo`, `pcm`, `yor`
+- **Demo (runs in your browser):** https://huggingface.co/spaces/damilola2104/naija-langid-demo
 - **Code, data pipeline and full evaluation:** https://github.com/dammmie-beep/naija-langid
 
 ## Results
@@ -108,7 +109,7 @@ because the pipeline refers to its text-cleaning function.
 from huggingface_hub import snapshot_download
 import joblib, sys
 
-path = snapshot_download("<your-username>/naija-langid")   # this repository
+path = snapshot_download("damilola2104/naija-langid")
 sys.path.insert(0, path)                                     # makes src.model.pipeline importable
 model = joblib.load(f"{path}/baseline.joblib")
 

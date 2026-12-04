@@ -5,3 +5,6 @@ models/
 __pycache__/
 .pytest_cache/
 data/predictions/
+huggingface/web/model.bin
+huggingface/web/vocab.json
+huggingface/web/meta.json

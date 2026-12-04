@@ -1,5 +1,5 @@
-"""The Hugging Face model repo and Space each ship a copy of src/model/pipeline.py,
-because the pickled model refers to it. These copies must stay identical."""
+"""The Hugging Face model repo ships a copy of src/model/pipeline.py,
+because the pickled model refers to it. The copy must stay identical."""
 
 from pathlib import Path
 
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "model" / "pipeline.py"
 
 
-@pytest.mark.parametrize("target", ["model", "space"])
+@pytest.mark.parametrize("target", ["model"])
 def test_huggingface_pipeline_copy_matches_source(target):
     copy = ROOT / "huggingface" / target / "src" / "model" / "pipeline.py"
     assert copy.read_bytes() == SOURCE.read_bytes(), (
@@ -18,7 +18,7 @@ def test_huggingface_pipeline_copy_matches_source(target):
     )
 
 
-@pytest.mark.parametrize("target", ["model", "space"])
+@pytest.mark.parametrize("target", ["model"])
 def test_huggingface_requirements_pin_training_sklearn_version(target):
     import sklearn
 
