@@ -32,4 +32,17 @@ def test_score_handles_unsupported_languages():
     assert s["accuracy"] == 0.5
     assert s["accuracy_supported"] == 0.5    # only the two pcm rows count
     assert s["other_rate"] == 0.25
-    assert s["pcm_as_eng"] == 0.5
+    assert s["pcm_as_eng"] is None           # tool can't output English
+    assert s["f1"] == {"pcm": 2 / 3}         # eng rows excluded from F1
+
+
+def test_score_f1_ignores_rows_of_unsupported_gold_languages():
+    # A tool with no English puts every English sentence into "ibo".
+    df = pd.DataFrame({
+        "gold": ["eng", "eng", "eng", "ibo", "ibo"],
+        "closed": ["ibo", "ibo", "ibo", "ibo", "ibo"],
+    })
+    s = score(df, "closed", supported=["ibo"])
+    assert s["f1"]["ibo"] == 1.0
+    assert s["accuracy"] == 0.4
+    assert s["accuracy_supported"] == 1.0

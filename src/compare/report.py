@@ -33,18 +33,27 @@ SET_TITLES = {
 
 
 def score(df: pd.DataFrame, col: str, supported: list[str]) -> dict:
+    """Accuracy over all rows, plus accuracy and F1 over rows whose gold language
+    the tool supports.
+
+    F1 uses only supported rows because a tool that cannot output a language
+    (e.g. AfroLID has no English) must assign those sentences to some other
+    label, which would unfairly lower that label's precision.
+    """
     gold, pred = df["gold"], df[col]
     present = [lang for lang in LANGS if lang in set(gold)]
+    scored = [lang for lang in present if lang in supported]
     on_supported = gold.isin(supported)
-    per_lang = f1_score(gold, pred, labels=present, average=None, zero_division=0)
+    per_lang = f1_score(gold[on_supported], pred[on_supported], labels=scored, average=None, zero_division=0)
+    can_say_eng = "eng" in supported and "pcm" in scored
     return {
         "accuracy": float((gold == pred).mean()),
         "accuracy_supported": float((gold[on_supported] == pred[on_supported]).mean()),
         "macro_f1": float(per_lang.mean()),
-        "f1": {lang: float(f) for lang, f in zip(present, per_lang)},
+        "f1": {lang: float(f) for lang, f in zip(scored, per_lang)},
         "recall": {lang: float((pred[gold == lang] == lang).mean()) for lang in present},
         "other_rate": float((pred == "other").mean()),
-        "pcm_as_eng": float((pred[gold == "pcm"] == "eng").mean()) if "pcm" in present else None,
+        "pcm_as_eng": float((pred[gold == "pcm"] == "eng").mean()) if can_say_eng else None,
     }
 
 
@@ -56,7 +65,7 @@ def fmt(x: float | None, pct: bool = True) -> str:
 
 def section(eval_set: str, results: dict) -> str:
     rows = [r for r in results if eval_set in r["scores"]]
-    present = list(rows[0]["scores"][eval_set]["closed"]["f1"])
+    present = list(rows[0]["scores"][eval_set]["closed"]["recall"])
     summary = []
     for r in rows:
         o, c = r["scores"][eval_set]["open"], r["scores"][eval_set]["closed"]
@@ -80,7 +89,7 @@ def section(eval_set: str, results: dict) -> str:
 |---|---|---:|---:|---:|---:|---:|---:|
 {chr(10).join(summary)}
 
-F1 by language (restricted to our 5):
+F1 by language (restricted to our 5; for tools missing a language, computed on the languages they support):
 
 | Tool | {' | '.join(present)} |
 |---|{'---:|' * len(present)}
@@ -127,6 +136,11 @@ How to read the tables:
   only chooses among these five.
 - **Restricted, supported languages only**: the same, but leaving out gold
   languages the tool cannot output (AfroLID has no English; OpenLID has no Pidgin).
+- **Macro-F1 and F1 by language** use only sentences whose gold language the
+  tool supports. Otherwise, a tool without English would be forced to put
+  English sentences into some other label, which would unfairly lower that
+  label's precision.
+- **Pidgin → English** is shown only for tools that can output both languages.
 - naija-langid only knows these five languages, so both of its accuracy columns are the same.
 
 Caveats:
