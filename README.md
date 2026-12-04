@@ -61,6 +61,10 @@ Same sentences for every tool, with URLs and @mentions removed for all of them. 
 
 Details, caveats and per-language F1: [`results/tool_comparison.md`](results/tool_comparison.md).
 
+## Hugging Face
+
+Ready-to-publish files are in [`huggingface/`](huggingface/): a model card and model repo in `model/`, and a Gradio demo Space in `space/`. See [`huggingface/UPLOAD.md`](huggingface/UPLOAD.md) for how to publish them.
+
 ## Languages
 
 | Code | Language |
@@ -99,6 +103,8 @@ See [`DATA_CARD.md`](DATA_CARD.md) for sources, per-language counts and known is
 ## Quick start
 
 Requires **Python 3.10+**. Run all commands from the repository root.
+
+To check every number in this README on your own machine, with the expected output at each step, see [`REPRODUCING.md`](REPRODUCING.md).
 
 ```bash
 git clone https://github.com/dammmie-beep/naija-langid.git
@@ -183,11 +189,13 @@ naija-langid/
 ├── src/compare/
 │   ├── run_tool.py     # run GlotLID / NLLB LID / OpenLID / AfroLID / this model
 │   └── report.py       # score all tools → results/tool_comparison.md
+├── huggingface/        # model card + Gradio demo, ready to upload
 ├── results/            # metrics, reports and comparisons
 ├── notebooks/
 ├── tests/
 ├── DATA_CARD.md        # dataset documentation
 ├── DECISIONS.md        # log of data decisions and rationale
+├── REPRODUCING.md      # step-by-step guide to reproduce all results
 └── requirements.txt
 ```
 
