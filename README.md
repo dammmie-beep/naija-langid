@@ -4,7 +4,9 @@ Sentence-level language identification for Nigerian languages: **Hausa, Igbo, Yo
 
 General-purpose language identifiers often mislabel these languages, especially Nigerian Pidgin, which shares much of its vocabulary with English. This project builds a carefully cleaned, leakage-free dataset and a classifier aimed at telling them apart, on news text and on informal social-media text.
 
-> **Status:** data pipeline and model complete, including handling of text typed without diacritics, and compared against four existing language-ID tools. Next: publishing the model with a hosted demo.
+**[Try the demo →](https://huggingface.co/spaces/damilola2104/naija-langid-demo)** · [Model on Hugging Face](https://huggingface.co/damilola2104/naija-langid)
+
+> **Status:** data pipeline, model and evaluation complete, including handling of text typed without diacritics and a comparison with four existing language-ID tools. The model and a demo are published on Hugging Face.
 
 ## Results
 
@@ -61,6 +63,13 @@ Same sentences for every tool, with URLs and @mentions removed for all of them. 
 
 Details, caveats and per-language F1: [`results/tool_comparison.md`](results/tool_comparison.md).
 
+## Hugging Face
+
+- **Demo:** https://huggingface.co/spaces/damilola2104/naija-langid-demo. The model runs in your browser, so nothing you type is sent to a server.
+- **Model:** https://huggingface.co/damilola2104/naija-langid, with a model card covering results, limitations and how to load it.
+
+The demo runs a JavaScript reimplementation of the model ([`huggingface/web/langid.js`](huggingface/web/langid.js)). On all 96,651 evaluation sentences it predicts the same language as the Python model, with probabilities within 0.000002, and a test checks this. Files and update steps: [`huggingface/UPLOAD.md`](huggingface/UPLOAD.md).
+
 ## Languages
 
 | Code | Language |
@@ -99,6 +108,8 @@ See [`DATA_CARD.md`](DATA_CARD.md) for sources, per-language counts and known is
 ## Quick start
 
 Requires **Python 3.10+**. Run all commands from the repository root.
+
+To check every number in this README on your own machine, with the expected output at each step, see [`REPRODUCING.md`](REPRODUCING.md).
 
 ```bash
 git clone https://github.com/dammmie-beep/naija-langid.git
@@ -179,15 +190,18 @@ naija-langid/
 │   ├── pipeline.py     # text cleaning + TF-IDF / logistic regression definition
 │   ├── train.py        # tuning, training, evaluation, report
 │   ├── compare_diacritics.py  # keep / augment / strip comparison
-│   └── predict.py      # predict() API and command line
+│   ├── predict.py      # predict() API and command line
+│   └── export_web.py   # export weights for the in-browser demo
 ├── src/compare/
 │   ├── run_tool.py     # run GlotLID / NLLB LID / OpenLID / AfroLID / this model
 │   └── report.py       # score all tools → results/tool_comparison.md
+├── huggingface/        # model card (model/) and in-browser demo (web/) for Hugging Face
 ├── results/            # metrics, reports and comparisons
 ├── notebooks/
 ├── tests/
 ├── DATA_CARD.md        # dataset documentation
 ├── DECISIONS.md        # log of data decisions and rationale
+├── REPRODUCING.md      # step-by-step guide to reproduce all results
 └── requirements.txt
 ```
 
@@ -199,7 +213,7 @@ naija-langid/
 - [x] Simple Python API and command line
 - [x] Comparison with existing language-ID tools (GlotLID, NLLB LID, OpenLID, AfroLID)
 - [x] Robustness to missing diacritics (train with diacritic-stripped copies)
-- [ ] Publish the model on Hugging Face with a hosted demo
+- [x] Publish the model on Hugging Face with a hosted demo
 
 ## Acknowledgements
 
